@@ -56,6 +56,21 @@ namespace stoat {
 
             return 0;
         }
+
+        std::tuple<usize, usize, usize, usize> kingrel_index(const Position& pos, Move move) {
+            const auto ksq = pos.kingSq(pos.stm().flip());
+            const auto pt = [&] {
+                if (move.isDrop()) {
+                    return move.dropPiece();
+                }
+
+                const auto piece = pos.pieceOn(move.from());
+
+                return move.isPromo() ? piece.promoted().type() : piece.type();
+            }();
+
+            return {pos.stm().idx(), pt.idx(), move.to().file() - ksq.file() + 8, move.to().rank() - ksq.rank() + 8};
+        }
     } // namespace
 
     void HistoryTables::clear() {
@@ -63,13 +78,15 @@ namespace stoat {
         std::memset(m_drop.data(), 0, sizeof(m_drop));
         std::memset(m_continuation.data(), 0, sizeof(m_continuation));
         std::memset(m_capture.data(), 0, sizeof(m_capture));
+        std::memset(m_kingrel.data(), 0, sizeof(m_kingrel));
     }
 
     i32 HistoryTables::mainNonCaptureScore(const Position& pos, Move move) const {
         if (move.isDrop()) {
-            return m_drop[move.dropPiece().withColor(pos.stm()).idx()][move.to().idx()];
+            return m_drop[move.dropPiece().withColor(pos.stm()).idx()][move.to().idx()] + kingrel(pos, move);
         } else {
-            return m_nonCaptureNonDrop[pos.stm().idx()][move.isPromo()][move.from().idx()][move.to().idx()];
+            return m_nonCaptureNonDrop[pos.stm().idx()][move.isPromo()][move.from().idx()][move.to().idx()]
+                 + kingrel(pos, move);
         }
     }
 
@@ -91,6 +108,8 @@ namespace stoat {
         score += conthistScore(continuations, ply, pos, move, 2);
         score += conthistScore(continuations, ply, pos, move, 3);
 
+        score += kingrel(pos, move);
+
         return score;
     }
 
@@ -108,6 +127,7 @@ namespace stoat {
         }
 
         updateNonCaptureConthistScore(continuations, ply, pos, move, bonus);
+        kingrel(pos, move).update(bonus);
     }
 
     void HistoryTables::updateNonCaptureConthistScore(
@@ -128,5 +148,15 @@ namespace stoat {
 
     void HistoryTables::updateCaptureScore(Move move, PieceType captured, HistoryScore bonus) {
         m_capture[move.isPromo()][move.from().idx()][move.to().idx()][captured.idx()].update(bonus);
+    }
+
+    HistoryEntry& HistoryTables::kingrel(const Position& pos, Move move) {
+        const auto [c, p, f, r] = kingrel_index(pos, move);
+        return m_kingrel[c][p][f][r];
+    }
+
+    HistoryEntry HistoryTables::kingrel(const Position& pos, Move move) const {
+        const auto [c, p, f, r] = kingrel_index(pos, move);
+        return m_kingrel[c][p][f][r];
     }
 } // namespace stoat
