@@ -131,8 +131,8 @@ namespace stoat {
         void updateCaptureScore(Move move, PieceType captured, HistoryScore bonus);
 
     private:
-        HistoryEntry& kingrel(const Position& pos, Move move);
-        HistoryEntry kingrel(const Position& pos, Move move) const;
+        [[nodiscard]] HistoryEntry& kingRelEntry(const Position& pos, Move move);
+        [[nodiscard]] HistoryEntry kingRelEntry(const Position& pos, Move move) const;
 
         // [stm][promo][from][to]
         util::MultiArray<HistoryEntry, Colors::kCount, 2, Squares::kCount, Squares::kCount> m_nonCaptureNonDrop{};
@@ -145,7 +145,7 @@ namespace stoat {
         // [promo][from][to][captured]
         util::MultiArray<HistoryEntry, 2, Squares::kCount, Squares::kCount, PieceTypes::kCount> m_capture{};
 
-        // [stm][piece][kingrel-file][kingrel-rank]
-        util::MultiArray<HistoryEntry, Colors::kCount, PieceTypes::kCount, 17, 17> m_kingrel{};
+        // [stm][piece][king relative file][king relative rank]
+        util::MultiArray<HistoryEntry, Colors::kCount, PieceTypes::kCount, 17, 17> m_kingRel{};
     };
 } // namespace stoat

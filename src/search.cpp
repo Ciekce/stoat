@@ -773,8 +773,10 @@ namespace stoat {
                     } else if (expectedCutnode) {
                         extension = -1;
                     }
-                } else if (depth <= 7 && !pos.isInCheck() && curr.staticEval <= alpha - 26
-                           && ttEntry.flag == tt::Flag::kLowerBound)
+                } else if (
+                    depth <= 7 && !pos.isInCheck() && curr.staticEval <= alpha - 26
+                    && ttEntry.flag == tt::Flag::kLowerBound
+                )
                 {
                     extension = 1;
                 }

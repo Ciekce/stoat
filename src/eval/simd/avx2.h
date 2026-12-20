@@ -168,4 +168,4 @@ namespace stoat::eval::nnue::simd {
 
         return _mm_cvtsi128_si32(sum32);
     }
-}
+} // namespace stoat::eval::nnue::simd
