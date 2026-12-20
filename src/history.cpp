@@ -83,10 +83,9 @@ namespace stoat {
 
     i32 HistoryTables::mainNonCaptureScore(const Position& pos, Move move) const {
         if (move.isDrop()) {
-            return m_drop[move.dropPiece().withColor(pos.stm()).idx()][move.to().idx()] + kingrel(pos, move);
+            return m_drop[move.dropPiece().withColor(pos.stm()).idx()][move.to().idx()];
         } else {
-            return m_nonCaptureNonDrop[pos.stm().idx()][move.isPromo()][move.from().idx()][move.to().idx()]
-                 + kingrel(pos, move);
+            return m_nonCaptureNonDrop[pos.stm().idx()][move.isPromo()][move.from().idx()][move.to().idx()];
         }
     }
 
